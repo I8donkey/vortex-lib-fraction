@@ -1,0 +1,5 @@
+import main;
+auto a=main.frac(6943,1756);
+auto b=main.frac(96674,1234);
+print(type(a));
+print((a+b).to_str());

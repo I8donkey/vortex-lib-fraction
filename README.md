@@ -1,31 +1,29 @@
-# fraction.vt —— Vortex 精确有理数库
+# fraction.vt — Vortex Exact Rational Number Library
 
-> 一个单文件的 Vortex 脚本语言精确有理数库。基于 `long` 实现，自动约分，同时兼容 **解释器**（`vortex`）与 **LLVM 原生编译器**（`vtcc`）。
-> I doesn't has the time to translate the file.
-> sorry about that.
+> A single-file exact rational number library for the Vortex scripting language. Implemented on `long`, with automatic reduction.
 
 ![License](https://img.shields.io/badge/License-MIT-blue)
 ![Platform](https://img.shields.io/badge/Backend-interpreter%20%2B%20vtcc-green)
 
 ---
 
-## 特性
+## Features
 
-- ✅ **精确算术** —— `+ - * /`、一元 `-`、整数幂 `**`，无浮点误差
-- ✅ **自动约分** —— 每个 `Fraction` 始终保持最简形式，分母恒为正
-- ✅ **运算符重载** —— 自然语法：`a + b`、`-a`（通过顶层 `operator` 声明）
-- ✅ **精确比较** —— `eq / ne / lt / le / gt / ge / cmp`
-- ✅ **解析与格式化** —— `parse("22/7")`、`to_str()`（`"3/4"`、`"7"`）、`to_float()`
-- ✅ **整数混合运算** —— `add_int / sub_int / mul_int / div_int`
-- ✅ **类型化异常** —— 分母为零抛 `ValueError`，`div`/`inv` 对零抛 `ZeroDivisionError`
-- ✅ **单文件** —— 无需构建，`import fraction;` 即可
-- ✅ **双后端一致** —— `vortex` 与 `vtcc` 行为完全相同
+- ✅ **Exact arithmetic** — `+ - * /`, unary `-`, integer powers `**`, no floating-point error
+- ✅ **Automatic reduction** — every `Fraction` is always kept in lowest terms, with the denominator always positive
+- ✅ **Operator overloading** — natural syntax: `a + b`, `-a` (via top-level `operator` declarations)
+- ✅ **Exact comparison** — `eq / ne / lt / le / gt / ge / cmp`
+- ✅ **Parsing and formatting** — `parse("22/7")`, `to_str()` (`"3/4"`, `"7"`), `to_float()`
+- ✅ **Mixed integer operations** — `add_int / sub_int / mul_int / div_int`
+- ✅ **Typed exceptions** — zero denominator throws `ValueError`; `div`/`inv` on zero throws `ZeroDivisionError`
+- ✅ **Single file** — no build step required; just `import fraction;`
+- ✅ **Consistent across both backends** — `vortex` and `vtcc` behave identically
 
 ---
 
-## 快速开始
+## Quick Start
 
-`fraction.vt` 是**单文件模块**，放到脚本同级目录即可：
+`fraction.vt` is a **single-file module**; just place it in the same directory as your script:
 
 ```
 my_project/
@@ -48,32 +46,32 @@ print(a.to_float());                # 0.333333
 
 ---
 
-## API 参考
+## API Reference
 
-### 构造
+### Construction
 
-| 函数 | 返回 | 说明 |
+| Function | Returns | Description |
 | --- | --- | --- |
-| `Fraction(n, d)` | `Fraction` | 构造。自动约分、规范化符号；`d == 0` 抛 `ValueError` |
-| `frac(n, d)` | `Fraction` | `Fraction(n, d)` 的简写 |
-| `from_int(n)` | `Fraction` | 整数 → 有理数（`n/1`） |
-| `from_float(x)` | `Fraction` | 从 double 近似构造，保留 6 位小数 |
-| `from_float_prec(x, prec)` | `Fraction` | 从 double 近似构造，保留 `prec` 位小数 |
+| `Fraction(n, d)` | `Fraction` | Construct. Automatically reduces and normalizes the sign; `d == 0` throws `ValueError` |
+| `frac(n, d)` | `Fraction` | Shorthand for `Fraction(n, d)` |
+| `from_int(n)` | `Fraction` | Integer → rational number (`n/1`) |
+| `from_float(x)` | `Fraction` | Construct approximately from a double, keeping 6 decimal places |
+| `from_float_prec(x, prec)` | `Fraction` | Construct approximately from a double, keeping `prec` decimal places |
 
 ```vt
-auto f = fraction.frac(6, 8);          # 3/4（自动约分）
+auto f = fraction.frac(6, 8);          # 3/4 (automatically reduced)
 auto g = fraction.from_int(5);         # 5
 auto h = fraction.from_float(0.25);    # 1/4
 ```
 
-### 访问器
+### Accessors
 
-| 函数 | 返回 | 说明 |
+| Function | Returns | Description |
 | --- | --- | --- |
-| `numerator(f)` | `long` | 分子（承载符号） |
-| `denominator(f)` | `long` | 分母（恒为正） |
+| `numerator(f)` | `long` | Numerator (carries the sign) |
+| `denominator(f)` | `long` | Denominator (always positive) |
 
-也可以直接读取字段：
+You can also read the fields directly:
 
 ```vt
 auto f = fraction.frac(3, 4);
@@ -81,31 +79,31 @@ print(f.num);    # 3
 print(f.den);    # 4
 ```
 
-### 算术（模块级）
+### Arithmetic (module-level)
 
-| 函数 | 返回 | 说明 |
+| Function | Returns | Description |
 | --- | --- | --- |
 | `add(a, b)` | `Fraction` | `a + b` |
 | `sub(a, b)` | `Fraction` | `a - b` |
 | `mul(a, b)` | `Fraction` | `a * b` |
-| `div(a, b)` | `Fraction` | `a / b`，`b == 0` 抛 `ZeroDivisionError` |
+| `div(a, b)` | `Fraction` | `a / b`; throws `ZeroDivisionError` if `b == 0` |
 | `neg(a)` | `Fraction` | `-a` |
 | `abs_(a)` | `Fraction` | `\|a\|` |
-| `inv(a)` | `Fraction` | `1 / a`，`a == 0` 抛 `ZeroDivisionError` |
-| `pow(a, n)` | `Fraction` | `a ** n`（整数指数，允许负数） |
+| `inv(a)` | `Fraction` | `1 / a`; throws `ZeroDivisionError` if `a == 0` |
+| `pow(a, n)` | `Fraction` | `a ** n` (integer exponent, negative allowed) |
 
-### 与整数混合
+### Mixed with Integers
 
-| 函数 | 返回 | 说明 |
+| Function | Returns | Description |
 | --- | --- | --- |
 | `add_int(a, k)` | `Fraction` | `a + k` |
 | `sub_int(a, k)` | `Fraction` | `a - k` |
 | `mul_int(a, k)` | `Fraction` | `a * k` |
-| `div_int(a, k)` | `Fraction` | `a / k`，`k == 0` 抛 `ZeroDivisionError` |
+| `div_int(a, k)` | `Fraction` | `a / k`; throws `ZeroDivisionError` if `k == 0` |
 
-### 比较
+### Comparison
 
-| 函数 | 返回 | 说明 |
+| Function | Returns | Description |
 | --- | --- | --- |
 | `eq(a, b)` | `bool` | `a == b` |
 | `ne(a, b)` | `bool` | `a != b` |
@@ -113,28 +111,28 @@ print(f.den);    # 4
 | `le(a, b)` | `bool` | `a <= b` |
 | `gt(a, b)` | `bool` | `a > b` |
 | `ge(a, b)` | `bool` | `a >= b` |
-| `cmp(a, b)` | `int` | `-1`、`0`、`1` |
+| `cmp(a, b)` | `int` | `-1`, `0`, `1` |
 
-### 转换
+### Conversion
 
-| 函数 | 返回 | 说明 |
+| Function | Returns | Description |
 | --- | --- | --- |
-| `to_str(f)` | `str` | `"3/4"`；分母为 `1` 时返回 `"7"` |
-| `to_float(f)` | `float` | 近似 double 值 |
-| `parse(s)` | `Fraction` | 解析 `"n/d"` 或 `"n"`，容忍首尾空格 |
+| `to_str(f)` | `str` | `"3/4"`; returns `"7"` when the denominator is `1` |
+| `to_float(f)` | `float` | Approximate double value |
+| `parse(s)` | `Fraction` | Parse `"n/d"` or `"n"`, tolerating leading and trailing spaces |
 
-### 常量
+### Constants
 
-| 名称 | 值 |
+| Name | Value |
 | --- | --- |
 | `fraction.ZERO` | `0/1` |
 | `fraction.ONE` | `1/1` |
 
-### 运算符重载
+### Operator Overloading
 
-得益于 Vortex 的顶层 `operator` 声明，以下运算可直接作用于 `Fraction`：
+Thanks to Vortex's top-level `operator` declarations, the following operations can be applied directly to `Fraction`:
 
-| 表达式 | 结果 |
+| Expression | Result |
 | --- | --- |
 | `a + b` | `Fraction` |
 | `a - b` | `Fraction` |
@@ -144,9 +142,9 @@ print(f.den);    # 4
 
 ---
 
-## 示例
+## Examples
 
-### 基础算术
+### Basic Arithmetic
 
 ```vt
 import fraction;
@@ -161,7 +159,7 @@ print((a / b).to_str());            # 3/2
 print((-a).to_str());               # -1/2
 ```
 
-### 精确幂运算
+### Exact Exponentiation
 
 ```vt
 import fraction;
@@ -171,7 +169,7 @@ print(fraction.pow(f, 3).to_str());     # 8/27
 print(fraction.pow(f, -2).to_str());    # 9/4
 ```
 
-### 解析与比较
+### Parsing and Comparison
 
 ```vt
 import fraction;
@@ -185,7 +183,7 @@ print("355/113 > 22/7 ?", fraction.gt(q, p));   # true
 print("cmp =", fraction.cmp(q, p));     # 1
 ```
 
-### 与整数混合
+### Mixed with Integers
 
 ```vt
 import fraction;
@@ -195,7 +193,7 @@ print(fraction.add_int(f, 1).to_str());     # 7/4
 print(fraction.mul_int(f, 2).to_str());     # 3/2
 ```
 
-### 错误处理
+### Error Handling
 
 ```vt
 import fraction;
@@ -213,7 +211,7 @@ try {
 }
 ```
 
-### 精确求和（调和级数）
+### Exact Summation (Harmonic Series)
 
 ```vt
 import fraction;
@@ -227,83 +225,83 @@ print(s.to_str());              # 7381/2520
 print(s.to_float());            # 2.928968...
 ```
 
-### 用运算符重载构造连分数
+### Building a Continued Fraction with Operator Overloading
 
 ```vt
 import fraction;
 
-# [1; 2, 2, 2, ...] —— 收敛到 sqrt(2)
+# [1; 2, 2, 2, ...] — converges to sqrt(2)
 auto x = fraction.from_int(1);
 long terms = 10;
 for (i in range(0, terms)) {
     x = fraction.from_int(1) + fraction.div(fraction.ONE, fraction.from_int(1) + x);
 }
-print(x.to_str());              # sqrt(2) 的有理数近似
+print(x.to_str());              # rational approximation of sqrt(2)
 print(x.to_float());            # ≈ 1.41421356...
 ```
 
 ---
 
-## 设计要点
+## Design Notes
 
-### 不变量
+### Invariants
 
-本库产生的每个 `Fraction` 都满足：
+Every `Fraction` produced by this library satisfies:
 
-1. **最简形式** —— `gcd(num, den) == 1`
-2. **分母为正** —— `den > 0`，符号由 `num` 承载
+1. **Lowest terms** — `gcd(num, den) == 1`
+2. **Positive denominator** — `den > 0`, with the sign carried by `num`
 
-`init` 构造函数强制保证这两点，且所有算术运算都返回新构造的 `Fraction`，因此外部无法破坏该不变量。
+The `init` constructor enforces both invariants, and all arithmetic operations return newly constructed `Fraction`s, so the invariants cannot be broken from the outside.
 
-### 溢出
+### Overflow
 
-内部 `num` 与 `den` 均为 `long`。中间乘积（如 `add` 或 `lt` 中的 `num * den`）在输入较大时可能超出 `long` 范围，此时按二补码回绕（模 2⁶⁴），与 Vortex 的整数语义一致。
+Internally, both `num` and `den` are `long`. Intermediate products (such as `num * den` in `add` or `lt`) may exceed the `long` range when inputs are large; in that case they wrap around according to two's complement (modulo 2⁶⁴), consistent with Vortex's integer semantics.
 
-若需要处理更大的分子/分母，可考虑使用 `extfloat`（Vortex 的精确十进制类型），或在组合前预先约分。
+If you need to handle larger numerators/denominators, consider using `extfloat` (Vortex's exact decimal type), or reduce in advance before combining.
 
-### 异常
+### Exceptions
 
-| 场景 | 抛出 |
+| Scenario | Thrown |
 | --- | --- |
 | `Fraction(n, 0)` | `ValueError("Fraction: denominator must not be zero")` |
 | `div(a, ZERO)` | `ZeroDivisionError("Fraction: division by zero")` |
 | `inv(ZERO)` | `ZeroDivisionError("Fraction: inverse of zero")` |
 
-全部为**类型化异常**——可用 `catch (ValueError e)` / `catch (ZeroDivisionError e)` 过滤，未匹配的异常会向外层传播，与 Vortex 其余部分一致。
+All are **typed exceptions** — they can be filtered with `catch (ValueError e)` / `catch (ZeroDivisionError e)`; unmatched exceptions propagate outward, consistent with the rest of Vortex.
 
-### 兼容性
+### Compatibility
 
-- ✅ `vortex`（解释器）
-- ✅ `vtcc`（原生编译器）
-- ✅ `--debug` 构建
-- ✅ 可通过 `vtpm pack` 打包（单文件，无 `extdef` DLL）
+- ✅ `vortex` (interpreter)
+- ✅ `vtcc` (native compiler)
+- ✅ `--debug` builds
+- ✅ Can be packaged via `vtpm pack` (single file, no `extdef` DLL)
 
-仅依赖内建模块：
+Depends only on built-in modules:
 
-- `math` —— 用于 `math.gcd`
-- `text` —— `parse` 中使用 `text.find / len / char_at / trim`
-
----
-
-## 许可证
-
-MIT License —— 见 [LICENSE](LICENSE)。
+- `math` — used for `math.gcd`
+- `text` — used in `parse` via `text.find / len / char_at / trim`
 
 ---
 
-## 贡献
+## License
 
-欢迎提交 issue 和 PR。提交时请：
-
-1. 保持 `fraction.vt` 为**单文件**（这是本库的全部意义所在）
-2. 在 `tests/` 中添加测试（`foo.vt` + `foo.expected` 对，参见 Vortex 的[回归测试](https://www.github.com/i8doney/vortex/blob/main/USAGE.md#6-regression-testing)）
-3. 验证 `vtcc` 一致性（`runtest.ps1` 会对缺少 `.expected` 的 `.vt` 自动做此检查）
+MIT License — see [LICENSE](LICENSE).
 
 ---
 
-## 另见
+## Contributing
 
-- [Vortex 主仓库](https://www.github.com/i8doney/vortex)
-- [Vortex 语言参考](https://www.github.com/i8doney/vortex/blob/main/README.md#language-reference)
-- [Vortex 使用指南](https://www.github.com/i8doney/vortex/blob/main/USAGE.md)
-- [vortex-libs 库仓库](https://www.github.com/i8doney/vortex-libs)
+Issues and PRs are welcome. When submitting, please:
+
+1. Keep `fraction.vt` as a **single file** (this is the whole point of this library)
+2. Add tests in `tests/` (`foo.vt` + `foo.expected` pairs; see Vortex's [regression testing](https://www.github.com/i8doney/vortex/blob/main/USAGE.md#6-regression-testing))
+3. Verify `vtcc` consistency (`runtest.ps1` automatically performs this check for `.vt` files lacking a `.expected`)
+
+---
+
+## See Also
+
+- [Vortex main repository](https://www.github.com/i8doney/vortex)
+- [Vortex language reference](https://www.github.com/i8doney/vortex/blob/main/README.md#language-reference)
+- [Vortex usage guide](https://www.github.com/i8doney/vortex/blob/main/USAGE.md)
+- [vortex-libs library repository](https://www.github.com/i8doney/vortex-libs)

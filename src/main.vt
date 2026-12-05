@@ -28,7 +28,6 @@ class Fraction {
         }
         return str(self.num) + "/" + str(self.den);
     }
-    
     def add(self, other) {
         return Fraction(self.num * other.den + other.num * self.den,
                         self.den * other.den);
@@ -46,7 +45,6 @@ class Fraction {
         }
         return Fraction(self.num * other.den, self.den * other.num);
     }
-    
     def neg(self) { return Fraction(-self.num, self.den); }
     def abs(self) {
         if (self.num < 0) {
@@ -60,7 +58,6 @@ class Fraction {
         }
         return Fraction(self.den, self.num);
     }
-    
     def pow(self, n) {
         if (n < 0) {
             return self.inv().pow(-n);
@@ -77,7 +74,6 @@ class Fraction {
         }
         return result;
     }
-    
     def eq(self, other) {
         return self.num == other.num && self.den == other.den;
     }
@@ -155,10 +151,16 @@ def le(a, b) { return a.le(b); }
 def gt(a, b) { return a.gt(b); }
 def ge(a, b) { return a.ge(b); }
 def cmp(a, b) { return a.cmp(b); }
-global ZERO = Fraction(0, 1);
-global ONE  = Fraction(1, 1);
+Fraction ZERO = Fraction(0, 1);
+Fraction ONE  = Fraction(1, 1);
 Fraction operator Fraction a + Fraction b { return a.add(b); }
 Fraction operator Fraction a - Fraction b { return a.sub(b); }
 Fraction operator Fraction a * Fraction b { return a.mul(b); }
 Fraction operator Fraction a / Fraction b { return a.div(b); }
 Fraction operator - Fraction a           { return a.neg(); }
+bool operator Fraction a == Fraction b { return a.eq(b); }
+bool operator Fraction a != Fraction b { return a.ne(b); }
+bool operator Fraction a <  Fraction b { return a.cmp(b) <  0; }
+bool operator Fraction a >  Fraction b { return a.cmp(b) >  0; }
+bool operator Fraction a <= Fraction b { return a.cmp(b) <= 0; }
+bool operator Fraction a >= Fraction b { return a.cmp(b) >= 0; }
